@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Automation Readiness Assessment</title>
+<style>
+:root{
+  --bg:#070707;
+  --panel:#111111;
+  --cream:#ead5b6;
+  --cream2:#f3e5cf;
+  --muted:#bcb2a4;
+  --red:#b51f24;
+  --red2:#8f151a;
+  --green:#56b85c;
+  --amber:#f2b632;
+  --danger:#db3a3f;
+  --white:#fffaf2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--white);
+  background:linear-gradient(180deg,#050505,#0a0a0a 70%,#060606);
+}
+.page{max-width:1400px;margin:0 auto;padding:32px 28px 60px}
+.hero{border-top:1px solid #3b352f;padding-top:26px;margin-bottom:28px}
+.eyebrow{color:var(--red);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+h1{
+  margin:0;
+  font-size:clamp(42px,6vw,82px);
+  line-height:.95;
+  text-transform:uppercase;
+  color:var(--cream);
+  font-weight:900;
+}
+.sub{margin-top:16px;color:#d5c7b5;max-width:900px;font-size:18px;line-height:1.55}
+
+
+.steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin:28px 0 34px;
+}
+.step{
+  position:relative;
+  min-height:165px;
+  background:linear-gradient(180deg,#201b16,#111);
+  border:1px solid #4d4136;
+  border-radius:18px;
+  padding:22px;
+}
+.step-number{
+  position:absolute;top:-14px;left:18px;
+  width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,#c83238,#94151a);
+  border:2px solid #e8c99e;font-weight:900;
+}
+.step h3{margin:18px 0 8px;color:var(--cream);font-size:20px}
+.step p{margin:0;color:#bfb5a7;line-height:1.45;font-size:14px}
+
+.assessment-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{
+  border:1px solid #55493e;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,#151515,#0e0e0e);
+}
+.card-head{
+  padding:20px 22px;
+  background:linear-gradient(90deg,var(--red2),var(--red));
+  display:flex;justify-content:space-between;align-items:center;
+}
+.card-head h2{margin:0;font-size:22px}
+.score-badge{
+  min-width:78px;text-align:center;background:#0b0b0b;color:var(--cream2);
+  border:1px solid rgba(255,255,255,.15);padding:9px 12px;border-radius:999px;font-weight:900;
+}
+.criteria{padding:10px 20px 20px}
+.criterion{
+  display:grid;
+  grid-template-columns:180px 1fr 34px;
+  gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #28231f;
+}
+.criterion:last-child{border-bottom:0}
+.criterion label{color:#e7d8c3;font-weight:700;font-size:14px}
+.value{color:var(--cream);font-weight:900;text-align:center}
+input[type=range]{width:100%;accent-color:var(--red);cursor:pointer}
+
+.result-wrap{margin-top:22px;display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+.result-card,.matrix-card{
+  background:linear-gradient(180deg,#151515,#0d0d0d);
+  border:1px solid #54483d;border-radius:22px;padding:24px;
+}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.result-title h2{margin:0;color:var(--cream);font-size:26px}
+.result-title p{margin:6px 0 0;color:#b6ac9f}
+.overall{
+  width:104px;height:104px;border-radius:50%;
+  display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--red) 0deg,var(--red) 216deg,#242424 216deg);
+}
+.overall:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#0e0e0e}
+.overall span{position:relative;z-index:1;font-size:24px;font-weight:900;color:var(--cream2)}
+.decision{
+  border-left:5px solid var(--amber);background:#17130d;
+  border-radius:12px;padding:16px 18px;margin-top:14px;
+}
+.decision strong{display:block;color:var(--cream);font-size:18px;margin-bottom:5px}
+.decision p{margin:0;color:#d0c7ba;line-height:1.5}
+.matrix-card h3{margin:0 0 14px;color:var(--cream);font-size:22px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quad{
+  min-height:120px;border-radius:14px;padding:16px;
+  border:1px solid #3a342d;background:#121212;
+}
+.quad strong{display:block;margin-bottom:7px;color:var(--cream2)}
+.quad p{margin:0;color:#aaa095;font-size:13px;line-height:1.45}
+.active{
+  border-color:var(--red);
+  box-shadow:0 0 0 2px rgba(181,31,36,.20) inset;
+  background:linear-gradient(180deg,rgba(181,31,36,.12),#111);
+}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+button{
+  border:0;border-radius:12px;padding:12px 16px;
+  font-weight:800;cursor:pointer;
+}
+.primary{background:var(--red);color:white}
+.secondary{background:#1c1c1c;color:var(--cream);border:1px solid #4a4138}
+.footer-note{margin-top:24px;color:#81786e;font-size:12px;text-align:center}
+
+@media(max-width:980px){
+  .steps{grid-template-columns:1fr 1fr}
+  .assessment-grid,.result-wrap{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .page{padding:24px 16px 40px}
+  .steps{grid-template-columns:1fr}
+  .process-row{grid-template-columns:1fr}
+  .criterion{grid-template-columns:1fr}
+  .matrix{grid-template-columns:1fr}
+}
+
+.flow-builder{
+  margin:0 0 28px;
+  border:1px solid #55493e;
+  border-radius:22px;
+  background:linear-gradient(180deg,#151515,#0e0e0e);
+  overflow:hidden;
+}
+.flow-head{
+  padding:20px 22px;
+  background:linear-gradient(90deg,#201b16,#121212);
+  border-bottom:1px solid #443a31;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.flow-head h2{margin:0;color:var(--cream);font-size:23px}
+.flow-head p{margin:5px 0 0;color:#b9ae9f;font-size:14px}
+.flow-actions{display:flex;gap:8px;flex-wrap:wrap}
+.flow-body{padding:20px}
+.flow-form{
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr 1fr auto;
+  gap:10px;
+  align-items:end;
+  margin-bottom:18px;
+}
+.flow-field label{
+  display:block;
+  color:#cdbda8;
+  font-size:12px;
+  font-weight:800;
+  margin:0 0 6px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.flow-field input,.flow-field select{
+  width:100%;
+  min-height:46px;
+}
+.add-step{
+  min-height:46px;
+  background:var(--red);
+  color:#fff;
+  border:0;
+  border-radius:11px;
+  padding:0 17px;
+  font-weight:800;
+}
+.flow-canvas{
+  min-height:180px;
+  padding:18px;
+  border:1px dashed #51473d;
+  border-radius:16px;
+  background:#0b0b0b;
+  display:flex;
+  align-items:stretch;
+  gap:12px;
+  overflow-x:auto;
+}
+.empty-flow{
+  margin:auto;
+  color:#857b70;
+  text-align:center;
+  line-height:1.5;
+}
+.flow-node-wrap{
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+}
+.flow-node{
+  width:210px;
+  min-height:145px;
+  border:1px solid #5b4d40;
+  border-radius:15px;
+  background:linear-gradient(180deg,#1d1915,#121212);
+  padding:15px;
+  position:relative;
+}
+.flow-node .num{
+  width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--red);font-weight:900;
+  position:absolute;top:-10px;left:-8px;
+  border:1px solid #e6c79c;
+}
+.flow-node h4{margin:8px 0 10px;color:var(--cream);font-size:16px;line-height:1.25}
+.flow-meta{font-size:12px;color:#b8aea2;line-height:1.5}
+.flow-meta strong{color:#dfcfba}
+.flow-node-actions{
+  margin-top:12px;
+  display:flex;
+  gap:6px;
+}
+.flow-node-actions button{
+  padding:7px 9px;
+  font-size:11px;
+  border-radius:8px;
+}
+.flow-arrow{
+  width:34px;
+  min-width:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--cream);
+  font-size:28px;
+  font-weight:900;
+}
+.flow-summary{
+  margin-top:14px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.flow-stat{
+  border:1px solid #39322c;
+  border-radius:12px;
+  padding:12px;
+  background:#111;
+}
+.flow-stat span{display:block;color:#9e9489;font-size:11px;text-transform:uppercase}
+.flow-stat strong{display:block;color:var(--cream);font-size:18px;margin-top:3px}
+@media(max-width:980px){
+  .flow-form{grid-template-columns:1fr 1fr}
+  .flow-summary{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .flow-form{grid-template-columns:1fr}
+  .flow-summary{grid-template-columns:1fr 1fr}
+}
+
+
+.decision-node{
+  border-color:#9c7b4f;
+  background:linear-gradient(180deg,#211a12,#12100e);
+}
+.branch-label{
+  display:inline-block;
+  margin-top:8px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+}
+.branch-yes{background:#17351b;color:#8ce394;border:1px solid #2e6d35}
+.branch-no{background:#3a1718;color:#f28e92;border:1px solid #7e2c31}
+.branch-box{
+  margin-top:12px;
+  padding:10px;
+  border:1px solid #3f372f;
+  border-radius:10px;
+  background:#0f0f0f;
+}
+.branch-box strong{
+  display:block;
+  color:var(--cream);
+  margin-bottom:5px;
+  font-size:12px;
+}
+.branch-box span{
+  color:#b9afa3;
+  font-size:12px;
+  line-height:1.4;
+}
+.branch-fields{
+  display:none;
+  grid-column:1/-1;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:12px;
+  border:1px solid #3f372f;
+  border-radius:12px;
+  background:#101010;
+}
+.branch-fields.active{display:grid}
+.branch-fields .flow-field{min-width:0}
+.branch-flow{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.branch-path{
+  border:1px solid #3d352e;
+  border-radius:10px;
+  padding:10px;
+  background:#111;
+}
+.branch-path strong{
+  display:block;
+  margin-bottom:6px;
+  font-size:12px;
+}
+.branch-path.yes strong{color:#8ce394}
+.branch-path.no strong{color:#f28e92}
+@media(max-width:620px){
+  .branch-fields,.branch-flow{grid-template-columns:1fr}
+}
+
+
+.flow-field input, .flow-field select{
+  width:100%;
+  background:#0d0d0d;
+  color:var(--cream2);
+  border:1px solid #6c5a48;
+  border-radius:11px;
+  padding:12px 14px;
+  font-size:16px;
+  outline:none;
+}
+
+
+.activity-entry{
+  margin-top:24px;
+  padding:16px;
+  border:1px solid #4d4136;
+  border-radius:16px;
+  background:linear-gradient(180deg,#181512,#101010);
+}
+.activity-entry label{
+  display:block;
+  color:var(--cream);
+  font-weight:800;
+  margin-bottom:8px;
+}
+.activity-entry input{
+  width:100%;
+  background:#0d0d0d;
+  color:var(--cream2);
+  border:1px solid #6c5a48;
+  border-radius:11px;
+  padding:14px 16px;
+  font-size:16px;
+  outline:none;
+}
+
+</style>
+</head>
+<body>
+<main class="page">
+
+<section class="hero">
+  <div class="eyebrow">Automation with Purpose</div>
+  <h1>Automation Readiness Assessment</h1>
+  <p class="sub">
+    A practical decision tool for warehouse managers to assess whether an administrative process is suitable for automation and whether the organization is ready to support it.
+  </p>
+
+  <div class="activity-entry">
+    <label for="processActivity">Administrative process / activity to assess</label>
+    <input id="processActivity" type="text" placeholder="e.g. CMR preparation, invoice checking, shipment tracking">
+  </div>
+</section>
+
+
+<section class="steps">
+  <article class="step">
+    <div class="step-number">1</div>
+    <h3>Map the process</h3>
+    <p>Identify activities, people involved, systems used, manual steps, decisions and information flow.</p>
+  </article>
+  <article class="step">
+    <div class="step-number">2</div>
+    <h3>Assess with criteria</h3>
+    <p>Score process suitability and organizational readiness using the criteria below.</p>
+  </article>
+  <article class="step">
+    <div class="step-number">3</div>
+    <h3>Make the decision</h3>
+    <p>Use both scores to decide whether to automate, prepare first or improve the process.</p>
+  </article>
+</section>
+
+<section class="flow-builder" aria-labelledby="flowTitle">
+  <div class="flow-head">
+    <div>
+      <h2 id="flowTitle">Interactive Process Mapping</h2>
+      <p>Add the administrative activities in the order they happen. This creates the process map used before scoring.</p>
+    </div>
+    <div class="flow-actions">
+      <button type="button" class="secondary" id="loadExample">Load example</button>
+      <button type="button" class="secondary" id="clearFlow">Clear map</button>
+    </div>
+  </div>
+
+  <div class="flow-body">
+    <div class="flow-form">
+      <div class="flow-field">
+        <label for="stepActivity">Activity</label>
+        <input id="stepActivity" type="text" placeholder="e.g. Proforma approved?">
+      </div>
+      <div class="flow-field">
+        <label for="stepOwner">Performed by</label>
+        <input id="stepOwner" type="text" placeholder="e.g. Sales / Manager">
+      </div>
+      <div class="flow-field">
+        <label for="stepSystem">System / document</label>
+        <input id="stepSystem" type="text" placeholder="e.g. ERP / Email">
+      </div>
+      <div class="flow-field">
+        <label for="stepType">Step type</label>
+        <select id="stepType">
+          <option value="Manual">Manual</option>
+          <option value="System-supported">System-supported</option>
+          <option value="Automated">Automated</option>
+          <option value="Decision / judgement">Decision / judgement</option>
+        </select>
+      </div>
+      <button type="button" class="add-step" id="addStep">+ Add step</button>
+
+      <div class="branch-fields" id="branchFields">
+        <div class="flow-field">
+          <label for="yesAction">If YES</label>
+          <input id="yesAction" type="text" placeholder="e.g. Continue to order confirmation">
+        </div>
+        <div class="flow-field">
+          <label for="noAction">If NO</label>
+          <input id="noAction" type="text" placeholder="e.g. Send back for correction / approval">
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-canvas" id="flowCanvas" aria-live="polite">
+      <div class="empty-flow">No steps added yet.<br>Add the first activity above to start mapping the process.</div>
+    </div>
+
+    <div class="flow-summary">
+      <div class="flow-stat"><span>Total steps</span><strong id="totalSteps">0</strong></div>
+      <div class="flow-stat"><span>Manual steps</span><strong id="manualSteps">0</strong></div>
+      <div class="flow-stat"><span>Decision steps</span><strong id="decisionSteps">0</strong></div>
+      <div class="flow-stat"><span>Systems / documents</span><strong id="systemCount">0</strong></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="assessment-grid">
+  <div class="card">
+    <div class="card-head"><h2>Process Suitability</h2><div class="score-badge"><span id="sScore">18</span>/30</div></div>
+    <div class="criteria">
+      <div class="criterion"><label>Repetitiveness</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Standardization</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Process stability</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Digital information</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Low exception rate</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Limited human judgement</label><input class="suitability" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Organizational Readiness</h2><div class="score-badge"><span id="rScore">18</span>/30</div></div>
+    <div class="criteria">
+      <div class="criterion"><label>System compatibility</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Integration possibilities</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Employee skills</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Available resources</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>Management support</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+      <div class="criterion"><label>External conditions</label><input class="readiness" type="range" min="1" max="5" value="3"><div class="value">3</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="result-wrap">
+  <div class="result-card">
+    <div class="result-top">
+      <div class="result-title"><h2>Assessment Result</h2></div>
+      <div class="overall" id="overallRing"><span id="overallPct">60%</span></div>
+    </div>
+    <div class="decision" id="decisionBox">
+      <strong id="decisionTitle">Further analysis needed</strong>
+      <p id="decisionText">The process shows some automation potential, but further preparation or process improvement may be required before implementation.</p>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="window.print()">Print / Save Assessment</button>
+      <button class="secondary" onclick="resetAssessment()">Reset scores</button>
+    </div>
+  </div>
+
+  <div class="matrix-card">
+    <h3>Decision Guide</h3>
+    <div class="matrix">
+      <div class="quad" id="q1"><strong>High suitability + High readiness</strong><p>Prioritize for automation.</p></div>
+      <div class="quad" id="q2"><strong>High suitability + Low readiness</strong><p>Improve organizational readiness first.</p></div>
+      <div class="quad" id="q3"><strong>Low suitability + High readiness</strong><p>Improve or redesign the process first.</p></div>
+      <div class="quad" id="q4"><strong>Low suitability + Low readiness</strong><p>Not a priority for automation at this stage.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer-note">Scoring is a practical decision-support heuristic based on thesis findings and should support managerial judgement.</div>
+
+</main>
+
+<script>
+const sInputs=[...document.querySelectorAll('.suitability')];
+const rInputs=[...document.querySelectorAll('.readiness')];
+
+function sum(inputs){return inputs.reduce((a,b)=>a+Number(b.value),0)}
+
+function updateLabels(){
+  document.querySelectorAll('.criterion').forEach(row=>{
+    const slider=row.querySelector('input[type=range]');
+    row.querySelector('.value').textContent=slider.value;
+  });
+}
+
+function clearActive(){
+  ['q1','q2','q3','q4'].forEach(id=>document.getElementById(id).classList.remove('active'));
+}
+
+
+function update(){
+  updateLabels();
+
+  const s=sum(sInputs);
+  const r=sum(rInputs);
+  const pct=Math.round(((s+r)/60)*100);
+
+  document.getElementById('sScore').textContent=s;
+  document.getElementById('rScore').textContent=r;
+  document.getElementById('overallPct').textContent=pct+'%';
+
+  const ring=document.getElementById('overallRing');
+  ring.style.background=`conic-gradient(var(--red) 0deg,var(--red) ${pct*3.6}deg,#242424 ${pct*3.6}deg)`;
+
+  clearActive();
+
+  const highS=s>=24, lowS=s<18;
+  const highR=r>=24, lowR=r<18;
+  let title='',text='',border='var(--amber)',active='';
+
+  if(highS && highR){
+    title='Strong candidate for automation';
+    text='The process appears suitable and the organization shows a strong level of readiness. Compare solutions and consider a controlled pilot.';
+    border='var(--green)'; active='q1';
+  } else if(highS && lowR){
+    title='Suitable process, but readiness is weak';
+    text='The task has strong automation potential, but implementation conditions should be improved first.';
+    border='var(--amber)'; active='q2';
+  } else if(lowS && highR){
+    title='Organization is ready, but the process needs improvement';
+    text='The company may be ready for automation, but this specific process is not yet a strong candidate.';
+    border='var(--amber)'; active='q3';
+  } else if(lowS && lowR){
+    title='Low priority for automation';
+    text='Both the process and organizational conditions require improvement before automation should be prioritized.';
+    border='var(--danger)'; active='q4';
+  } else {
+    title='Further analysis needed';
+    text='The process shows some automation potential, but additional analysis or preparation is needed before implementation.';
+  }
+
+  document.getElementById('decisionTitle').textContent=title;
+  document.getElementById('decisionText').textContent=text;
+  document.getElementById('decisionBox').style.borderLeftColor=border;
+  if(active) document.getElementById(active).classList.add('active');
+}
+
+[...sInputs,...rInputs].forEach(i=>i.addEventListener('input',update));
+
+function resetAssessment(){
+  [...sInputs,...rInputs].forEach(i=>i.value=3);
+  update();
+}
+
+
+const flowSteps = [];
+const flowCanvas = document.getElementById('flowCanvas');
+const stepTypeEl = document.getElementById('stepType');
+const branchFields = document.getElementById('branchFields');
+
+function toggleBranchFields(){
+  const isDecision = stepTypeEl.value === 'Decision / judgement';
+  branchFields.classList.toggle('active', isDecision);
+}
+stepTypeEl.addEventListener('change', toggleBranchFields);
+toggleBranchFields();
+
+function renderFlow(){
+  flowCanvas.innerHTML = '';
+
+  if(flowSteps.length === 0){
+    flowCanvas.innerHTML = '<div class="empty-flow">No steps added yet.<br>Add the first activity above to start mapping the process.</div>';
+  } else {
+    flowSteps.forEach((step,index)=>{
+      const wrap=document.createElement('div');
+      wrap.className='flow-node-wrap';
+
+      const node=document.createElement('div');
+      const isDecision = step.type === 'Decision / judgement';
+      node.className = 'flow-node' + (isDecision ? ' decision-node' : '');
+
+      const branchMarkup = isDecision ? `
+        <div class="branch-flow">
+          <div class="branch-path yes">
+            <strong>YES →</strong>
+            <span>${escapeHtml(step.yesAction || 'Continue to next step')}</span>
+          </div>
+          <div class="branch-path no">
+            <strong>NO →</strong>
+            <span>${escapeHtml(step.noAction || 'Alternative / correction flow')}</span>
+          </div>
+        </div>
+      ` : '';
+
+      node.innerHTML = `
+        <div class="num">${index+1}</div>
+        <h4>${escapeHtml(step.activity)}</h4>
+        <div class="flow-meta">
+          <div><strong>Who:</strong> ${escapeHtml(step.owner || 'Not specified')}</div>
+          <div><strong>System:</strong> ${escapeHtml(step.system || 'Not specified')}</div>
+          <div><strong>Type:</strong> ${escapeHtml(step.type)}</div>
+        </div>
+        ${branchMarkup}
+        <div class="flow-node-actions">
+          <button type="button" class="secondary move-left" data-index="${index}" ${index===0?'disabled':''}>←</button>
+          <button type="button" class="secondary move-right" data-index="${index}" ${index===flowSteps.length-1?'disabled':''}>→</button>
+          <button type="button" class="secondary remove-step" data-index="${index}">Remove</button>
+        </div>
+      `;
+      wrap.appendChild(node);
+
+      if(index < flowSteps.length-1){
+        const arrow=document.createElement('div');
+        arrow.className='flow-arrow';
+        arrow.textContent='→';
+        wrap.appendChild(arrow);
+      }
+      flowCanvas.appendChild(wrap);
+    });
+  }
+
+  document.getElementById('totalSteps').textContent=flowSteps.length;
+  document.getElementById('manualSteps').textContent=flowSteps.filter(s=>s.type==='Manual').length;
+  document.getElementById('decisionSteps').textContent=flowSteps.filter(s=>s.type==='Decision / judgement').length;
+
+  const systems=new Set(flowSteps.map(s=>s.system.trim().toLowerCase()).filter(Boolean));
+  document.getElementById('systemCount').textContent=systems.size;
+
+  flowCanvas.querySelectorAll('.remove-step').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      flowSteps.splice(Number(btn.dataset.index),1);
+      renderFlow();
+    });
+  });
+
+  flowCanvas.querySelectorAll('.move-left').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const i=Number(btn.dataset.index);
+      if(i>0){
+        [flowSteps[i-1],flowSteps[i]]=[flowSteps[i],flowSteps[i-1]];
+        renderFlow();
+      }
+    });
+  });
+
+  flowCanvas.querySelectorAll('.move-right').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const i=Number(btn.dataset.index);
+      if(i<flowSteps.length-1){
+        [flowSteps[i+1],flowSteps[i]]=[flowSteps[i],flowSteps[i+1]];
+        renderFlow();
+      }
+    });
+  });
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g, ch=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+
+document.getElementById('addStep').addEventListener('click',()=>{
+  const activity=document.getElementById('stepActivity');
+  const owner=document.getElementById('stepOwner');
+  const system=document.getElementById('stepSystem');
+  const type=document.getElementById('stepType');
+  const yesAction=document.getElementById('yesAction');
+  const noAction=document.getElementById('noAction');
+
+  const name=activity.value.trim();
+  if(!name){
+    activity.focus();
+    activity.style.borderColor='var(--danger)';
+    return;
+  }
+
+  activity.style.borderColor='#6c5a48';
+
+  flowSteps.push({
+    activity:name,
+    owner:owner.value.trim(),
+    system:system.value.trim(),
+    type:type.value,
+    yesAction:type.value==='Decision / judgement' ? yesAction.value.trim() : '',
+    noAction:type.value==='Decision / judgement' ? noAction.value.trim() : ''
+  });
+
+  activity.value='';
+  owner.value='';
+  system.value='';
+  type.value='Manual';
+  yesAction.value='';
+  noAction.value='';
+  toggleBranchFields();
+
+  renderFlow();
+  activity.focus();
+});
+
+document.getElementById('clearFlow').addEventListener('click',()=>{
+  flowSteps.splice(0,flowSteps.length);
+  renderFlow();
+});
+
+document.getElementById('loadExample').addEventListener('click',()=>{
+  flowSteps.splice(0,flowSteps.length,
+    {activity:'Prepare proforma invoice', owner:'Sales admin', system:'ERP', type:'Manual', yesAction:'', noAction:''},
+    {activity:'Proforma approved?', owner:'Customer / Manager', system:'Email / ERP', type:'Decision / judgement', yesAction:'Continue to order confirmation', noAction:'Return for correction and approval'},
+    {activity:'Correct proforma if required', owner:'Sales admin', system:'ERP', type:'Manual', yesAction:'', noAction:''},
+    {activity:'Confirm order', owner:'Sales admin', system:'ERP', type:'System-supported', yesAction:'', noAction:''},
+    {activity:'Prepare shipping documents', owner:'Logistics admin', system:'ERP / CMR', type:'Manual', yesAction:'', noAction:''}
+  );
+  renderFlow();
+});
+
+renderFlow();
+
+
+update();
+</script>
+</body>
+</html>
